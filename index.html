@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Penjualan Smartphone 2025 | PT Bali Handphone Island</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons (Alternative to Lucide for Vanilla HTML) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================================
+           CSS VARIABLES & DESIGN TOKENS
+           ========================================================= */
+        :root {
+            --bg-color: #F7F7F2;
+            --card-bg: #FFFFFF;
+            --primary: #7D8F6A;
+            --primary-light: rgba(125, 143, 106, 0.15);
+            --secondary: #AAB89C;
+            --border: #DADFD2;
+            --text-main: #1E1E1E;
+            --text-muted: #64748b;
+            --radius: 18px;
+            --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.03);
+            --shadow-hover: 0 10px 30px rgba(125, 143, 106, 0.12);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        /* =========================================================
+           RESET & GLOBAL STYLES
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-weight: 600; color: var(--text-main); }
+        h1 { font-size: 2.2rem; margin-bottom: 8px; letter-spacing: -0.5px; }
+        h2 { font-size: 1.4rem; margin-bottom: 16px; }
+        h3 { font-size: 1.1rem; color: var(--text-muted); font-weight: 500; }
+        p { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* =========================================================
+           LAYOUT & GRID SYSTEM
+           ========================================================= */
+        section { margin-bottom: 40px; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        /* =========================================================
+           COMPONENTS
+           ========================================================= */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px);
+        }
+
+        /* Glassmorphism Effect for Insight Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Header Section */
+        .header-section {
+            text-align: center;
+            margin-bottom: 50px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .company-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 16px;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 28px;
+        }
+        .kpi-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .kpi-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Chart Containers */
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        /* Insight Box specific styles */
+        .insight-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(145deg, #ffffff, #fcfcfc);
+            border-left: 5px solid var(--primary);
+        }
+        .insight-box p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        /* Heatmap Table */
+        .heatmap-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+        th, td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            min-width: 80px;
+            font-size: 0.9rem;
+        }
+        th {
+            text-align: right;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        th:first-child, td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-main);
+            min-width: 220px;
+        }
+        .heatmap-cell {
+            transition: var(--transition);
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Top 5 List */
+        .ranking-list {
+            list-style: none;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+        .rank-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: 16px;
+        }
+        .rank-info { display: flex; align-items: center; }
+        .rank-name { font-weight: 600; }
+        .rank-value { font-weight: 700; color: var(--primary); }
+
+        /* Business Insights List */
+        .insight-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .insight-list li {
+            position: relative;
+            padding-left: 32px;
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+        .insight-list li::before {
+            content: '\2713'; /* Checkmark */
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Executive Summary */
+        .exec-summary {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+        .exec-summary h2 { color: white; }
+        .exec-summary p { color: rgba(255,255,255,0.9); font-size: 1.15rem; line-height: 1.8; max-width: 900px; margin: 0 auto;}
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-text { font-size: 0.9rem; color: var(--text-muted); }
+        .footer-highlight { font-weight: 600; color: var(--primary); }
+
+        /* =========================================================
+           ANIMATIONS
+           ========================================================= */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           RESPONSIVE DESIGN
+           ========================================================= */
+        @media (max-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+            .container { padding: 20px 16px; }
+            .exec-summary { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- SECTION 1: HEADER -->
+    <section class="header-section fade-in">
+        <div class="company-logo">
+            <i class="ph ph-buildings"></i>
+        </div>
+        <h3>PT Bali Handphone Island</h3>
+        <h1>Dashboard Analisis Penjualan Smartphone 2025</h1>
+        <p>Memberikan gambaran komprehensif mengenai performa penjualan smartphone flagship selama periode Juli–Desember 2025 untuk mendukung pengambilan keputusan strategis dan memahami tren pasar.</p>
+    </section>
+
+    <!-- SECTION 2: 6 KPI CARDS -->
+    <section class="grid-3 fade-in">
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Total Unit Terjual</span>
+                <div class="kpi-icon"><i class="ph ph-package"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+        
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Produk Terlaris</span>
+                <div class="kpi-icon"><i class="ph ph-crown"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-bestseller" style="font-size: 1.4rem;">Memuat...</div>
+        </div>
+
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Bulan Tertinggi</span>
+                <div class="kpi-icon"><i class="ph ph-calendar-check"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-topmonth">Memuat...</div>
+        </div>
+
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Rata-rata / Bulan</span>
+                <div class="kpi-icon"><i class="ph ph-chart-line-up"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-avg">0</div>
+        </div>
+
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Pertumbuhan (Jul-Des)</span>
+                <div class="kpi-icon"><i class="ph ph-trend-up"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-growth">0%</div>
+        </div>
+
+        <div class="card kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Produk Tercepat Tumbuh</span>
+                <div class="kpi-icon"><i class="ph ph-rocket-launch"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-fastest" style="font-size: 1.4rem;">Memuat...</div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: LINE CHART & INSIGHT -->
+    <section class="grid-2 fade-in">
+        <div class="card">
+            <h2>Tren Penjualan Bulanan</h2>
+            <div class="chart-wrapper">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+        <div class="card glass-card insight-box">
+            <div class="kpi-icon" style="margin-bottom: 20px;"><i class="ph ph-lightbulb"></i></div>
+            <h2>Tren Pertumbuhan Penjualan</h2>
+            <p>Penjualan menunjukkan pertumbuhan positif sepanjang semester akhir 2025. Momentum kenaikan paling signifikan terjadi menjelang Desember yang mencerminkan tingginya permintaan pasar pada periode akhir tahun.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 4: BAR & DONUT CHART -->
+    <section class="grid-2 fade-in">
+        <div class="card">
+            <h2>Perbandingan Produk</h2>
+            <div class="chart-wrapper">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Kontribusi Produk</h2>
+            <div class="chart-wrapper">
+                <canvas id="donutChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: FULL WIDTH INSIGHT -->
+    <section class="fade-in">
+        <div class="card insight-box glass-card" style="border-left-color: var(--secondary);">
+            <h2>Dominasi Produk Flagship</h2>
+            <p>Produk flagship premium mendominasi total penjualan perusahaan. Konsumen menunjukkan preferensi yang kuat terhadap perangkat dengan spesifikasi tinggi dan fitur unggulan.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 6: HEATMAP TABLE -->
+    <section class="fade-in">
+        <div class="card">
+            <h2>Distribusi Penjualan (Produk vs Bulan)</h2>
+            <div class="heatmap-container">
+                <table id="heatmapTable">
+                    <thead>
+                        <tr>
+                            <th>Produk</th>
+                            <th>Juli</th>
+                            <th>Agustus</th>
+                            <th>September</th>
+                            <th>Oktober</th>
+                            <th>November</th>
+                            <th>Desember</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <p style="margin-top: 24px; font-style: italic; font-size: 0.9rem;">
+                <i class="ph ph-info" style="margin-right: 4px; vertical-align: middle;"></i> 
+                Aktivitas penjualan tertinggi terkonsentrasi pada kuartal keempat. Beberapa produk menunjukkan lonjakan signifikan yang mencerminkan peningkatan minat konsumen menjelang akhir tahun.
+            </p>
+        </div>
+    </section>
+
+    <!-- SECTION 7: TOP 5 & BUSINESS INSIGHTS -->
+    <section class="grid-2 fade-in">
+        <div class="card">
+            <h2>Top 5 Product Ranking</h2>
+            <ul class="ranking-list" id="top5List">
+                <!-- Diisi oleh JavaScript -->
+            </ul>
+        </div>
+        <div class="card glass-card">
+            <h2>Business Insights</h2>
+            <ul class="insight-list" style="margin-top: 24px;">
+                <li>Dominasi smartphone flagship premium</li>
+                <li>Pertumbuhan kuat pada kuartal keempat</li>
+                <li>Potensi ekspansi segmen gaming dan foldable</li>
+                <li>Momentum akhir tahun menjadi pendorong utama penjualan</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- SECTION 8: EXECUTIVE SUMMARY -->
+    <section class="fade-in">
+        <div class="card exec-summary">
+            <h2>Executive Summary</h2>
+            <p>Analisis menunjukkan bahwa pasar smartphone premium mengalami pertumbuhan yang sehat selama semester akhir 2025. Penjualan didorong oleh dominasi produk flagship, peningkatan permintaan pada kuartal keempat, serta tingginya minat konsumen terhadap perangkat premium.</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="fade-in">
+        <p class="footer-text">
+            Designed & Analyzed by <br>
+            <span class="footer-highlight">Wahyu Agus Dwiyanto (2401010055)</span>
+        </p>
+    </footer>
+
+</div>
+
+<script>
+    /* =========================================================
+       DATA PENJUALAN
+       ========================================================= */
+    const rawData = [
+        { produk: "Samsung Galaxy S25 Ultra", data: [187, 329, 245, 410, 378, 512] },
+        { produk: "Apple iPhone 17 Pro Max", data: [220, 340, 390, 450, 520, 610] },
+        { produk: "Xiaomi 15 Ultra", data: [140, 210, 280, 300, 355, 390] },
+        { produk: "Samsung Galaxy Z Fold 7", data: [95, 180, 220, 360, 410, 470] },
+        { produk: "OnePlus 15", data: [88, 150, 175, 240, 290, 350] },
+        { produk: "Google Pixel 10 Pro", data: [120, 165, 230, 280, 330, 375] },
+        { produk: "OPPO Find X9 Pro", data: [170, 240, 295, 350, 420, 490] },
+        { produk: "Vivo X300 Pro", data: [130, 190, 240, 310, 365, 430] },
+        { produk: "REDMAGIC 11 Pro", data: [75, 130, 210, 320, 460, 520] },
+        { produk: "IQOO 15 Ultra", data: [98, 155, 205, 260, 315, 370] }
+    ];
+
+    const months = ["Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    
+    // Konfigurasi Warna
+    const colorPrimary = '#7D8F6A';
+    const colorSecondary = '#AAB89C';
+    const palette = [
+        '#4A5D23', '#7D8F6A', '#AAB89C', '#C5D1B7', '#2F3E1B', 
+        '#5E714F', '#8B9E77', '#B3C2A3', '#D4E0C9', '#1E2911'
+    ];
+
+    // Global Font Settings for Chart.js
+    Chart.defaults.font.family = "'Poppins', sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    /* =========================================================
+       DATA PROCESSING & CALCULATION LOGIC
+       ========================================================= */
+    function processData() {
+        let totalSales = 0;
+        let monthlyTotals = [0, 0, 0, 0, 0, 0];
+        let productTotals = [];
+        let maxProduct = { name: '', total: 0 };
+        let maxGrowthProduct = { name: '', growth: 0 };
+
+        rawData.forEach(item => {
+            let pTotal = 0;
+            item.data.forEach((val, idx) => {
+                pTotal += val;
+                monthlyTotals[idx] += val;
+                totalSales += val;
+            });
+            
+            productTotals.push({ name: item.produk, total: pTotal });
+
+            if (pTotal > maxProduct.total) {
+                maxProduct = { name: item.produk, total: pTotal };
+            }
+
+            // Hitung persentase pertumbuhan (Juli ke Desember)
+            let growth = ((item.data[5] - item.data[0]) / item.data[0]) * 100;
+            if (growth > maxGrowthProduct.growth) {
+                maxGrowthProduct = { name: item.produk, growth: growth };
+            }
+        });
+
+        // Bulan Penjualan Tertinggi
+        let maxMonthVal = 0;
+        let maxMonthIdx = 0;
+        monthlyTotals.forEach((val, idx) => {
+            if (val > maxMonthVal) {
+                maxMonthVal = val;
+                maxMonthIdx = idx;
+            }
+        });
+
+        // Pertumbuhan Keseluruhan (Juli ke Desember)
+        let totalGrowth = ((monthlyTotals[5] - monthlyTotals[0]) / monthlyTotals[0]) * 100;
+        
+        // Rata-rata Penjualan Bulanan
+        let avgMonthly = totalSales / 6;
+
+        return {
+            totalSales,
+            monthlyTotals,
+            productTotals: productTotals.sort((a, b) => b.total - a.total),
+            bestSeller: maxProduct.name,
+            topMonth: months[maxMonthIdx],
+            avgMonthly: avgMonthly,
+            totalGrowth: totalGrowth,
+            fastestProduct: maxGrowthProduct.name
+        };
+    }
+
+    /* =========================================================
+       DOM MANIPULATION & RENDER
+       ========================================================= */
+    function renderKPIs(stats) {
+        document.getElementById('kpi-total').innerText = stats.totalSales.toLocaleString('id-ID');
+        document.getElementById('kpi-bestseller').innerText = stats.bestSeller;
+        document.getElementById('kpi-topmonth').innerText = stats.topMonth;
+        document.getElementById('kpi-avg').innerText = Math.round(stats.avgMonthly).toLocaleString('id-ID');
+        
+        const growthEl = document.getElementById('kpi-growth');
+        growthEl.innerText = `+${stats.totalGrowth.toFixed(1)}%`;
+        growthEl.style.color = '#7D8F6A'; // Greenish to show positive
+        
+        document.getElementById('kpi-fastest').innerText = stats.fastestProduct;
+    }
+
+    function renderTop5(productTotals) {
+        const top5 = productTotals.slice(0, 5);
+        const ul = document.getElementById('top5List');
+        ul.innerHTML = '';
+        
+        top5.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.className = 'ranking-item';
+            li.innerHTML = `
+                <div class="rank-info">
+                    <div class="rank-number">${index + 1}</div>
+                    <span class="rank-name">${item.name}</span>
+                </div>
+                <span class="rank-value">${item.total.toLocaleString('id-ID')} unit</span>
+            `;
+            ul.appendChild(li);
+        });
+    }
+
+    function renderHeatmap() {
+        const tbody = document.querySelector('#heatmapTable tbody');
+        tbody.innerHTML = '';
+        
+        // Find absolute max value to scale colors
+        let maxVal = 0;
+        rawData.forEach(item => {
+            item.data.forEach(val => { if(val > maxVal) maxVal = val; });
+        });
+
+        rawData.forEach(item => {
+            const tr = document.createElement('tr');
+            
+            let nameTd = document.createElement('td');
+            nameTd.innerText = item.produk;
+            tr.appendChild(nameTd);
+
+            item.data.forEach(val => {
+                let td = document.createElement('td');
+                td.innerText = val;
+                td.className = 'heatmap-cell';
+                
+                // Kalkulasi opacity berdasarkan nilai relatif thdp max (min 0.05 untuk visibilitas)
+                let intensity = (val / maxVal);
+                // Background color gradient
+                td.style.backgroundColor = `rgba(125, 143, 106, ${intensity * 0.85})`;
+                
+                // Ubah warna teks menjadi putih jika background terlalu gelap
+                if (intensity > 0.6) {
+                    td.style.color = '#FFFFFF';
+                }
+                
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+
+    /* =========================================================
+       CHART.JS RENDER LOGIC
+       ========================================================= */
+    function renderCharts(stats) {
+        // Common Options
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+                tooltip: { backgroundColor: 'rgba(30, 30, 30, 0.9)', padding: 12, cornerRadius: 8 }
+            }
+        };
+
+        // 1. Line Chart (Tren Bulanan)
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Total Penjualan Bulanan',
+                    data: stats.monthlyTotals,
+                    borderColor: colorPrimary,
+                    backgroundColor: 'rgba(125, 143, 106, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: colorPrimary,
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.4 // Smooth curve
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [5, 5], color: '#eaeaea' }, border: { display: false } },
+                    x: { grid: { display: false }, border: { display: false } }
+                }
+            }
+        });
+
+        // 2. Horizontal Bar Chart (Perbandingan Produk)
+        const productNames = stats.productTotals.map(p => p.name);
+        const productSales = stats.productTotals.map(p => p.total);
+        
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: productNames,
+                datasets: [{
+                    label: 'Total Unit Terjual',
+                    data: productSales,
+                    backgroundColor: colorSecondary,
+                    hoverBackgroundColor: colorPrimary,
+                    borderRadius: 6,
+                    barThickness: 'flex',
+                    maxBarThickness: 24
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y', // Horizontal
+                plugins: { legend: { display: false }, ...commonOptions.plugins },
+                scales: {
+                    x: { beginAtZero: true, grid: { borderDash: [5, 5], color: '#eaeaea' }, border: { display: false } },
+                    y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+
+        // 3. Donut Chart (Kontribusi)
+        const ctxDonut = document.getElementById('donutChart').getContext('2d');
+        new Chart(ctxDonut, {
+            type: 'doughnut',
+            data: {
+                labels: productNames,
+                datasets: [{
+                    data: productSales,
+                    backgroundColor: palette,
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'right', labels: { font: { size: 10 }, usePointStyle: true, padding: 15 } }
+                }
+            }
+        });
+    }
+
+    /* =========================================================
+       INITIALIZATION & ANIMATIONS
+       ========================================================= */
+    function initScrollAnimations() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Run Logic
+        const stats = processData();
+        renderKPIs(stats);
+        renderTop5(stats.productTotals);
+        renderHeatmap();
+        renderCharts(stats);
+        initScrollAnimations();
+    });
+
+</script>
+</body>
+</html>
